@@ -161,7 +161,8 @@ def test_connection_refused_and_reconnect_after_server_close(server):
         probe.bind(("127.0.0.1", 0))
         free_port = probe.getsockname()[1]
     with pytest.raises(TransportError) as info:
-        Client(f"http://127.0.0.1:{free_port}", rate=0, timeout=2).send(_get("/"))
+        # Windows needs about 2 s to refuse a closed loopback port, so allow more.
+        Client(f"http://127.0.0.1:{free_port}", rate=0, timeout=15).send(_get("/"))
     assert info.value.kind == "connection"
     client = Client(server, rate=0)
     assert client.send(_get("/close")).status == 200
