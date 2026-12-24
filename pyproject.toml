@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specprobe"
+version = "0.1.0"
+description = "Property-based API tester: generates valid and invalid requests from an OpenAPI 3 description, checks every response against the contract, and shrinks each failure to a minimal curl command."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Saket Kukatkar" }]
+keywords = ["api-testing", "openapi", "property-based-testing", "fuzzing", "json-schema", "pytest"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+specprobe = "specprobe.cli:main"
+
+[tool.setuptools]
+packages = ["specprobe"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# examples/ holds reports and replay tests written by the tool itself (saved output).
+extend-exclude = ["examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
