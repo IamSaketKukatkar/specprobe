@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+  <testsuite name="specprobe" hostname="localhost" tests="110" failures="15" errors="0" skipped="0" time="2.805" timestamp="2026-12-24T14:20:08">
+    <testcase classname="GET /heroes/" name="content-type" />
+    <testcase classname="GET /heroes/" name="created-not-found" />
+    <testcase classname="GET /heroes/" name="get-not-stable" />
+    <testcase classname="GET /heroes/" name="invalid-accepted" />
+    <testcase classname="GET /heroes/" name="no-response" />
+    <testcase classname="GET /heroes/" name="response-schema" />
+    <testcase classname="GET /heroes/" name="server-error">
+      <failure message="server answered 500 to a valid request (query parameter offset = 2^63)" type="server-error">server answered 500 to a valid request (query parameter offset = 2^63)
+seen 3 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18001/heroes/?offset=9223372036854775808'
+
+server answered 500 to a valid request (query parameter limit = -(2^63) - 1)
+seen 1 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18001/heroes/?limit=-9223372036854775809'</failure>
+    </testcase>
+    <testcase classname="GET /heroes/" name="slow-response" />
+    <testcase classname="GET /heroes/" name="undocumented-status" />
+    <testcase classname="GET /heroes/" name="use-after-delete" />
+    <testcase classname="GET /heroes/" name="valid-rejected" />
+    <testcase classname="POST /heroes/" name="content-type" />
+    <testcase classname="POST /heroes/" name="created-not-found" />
+    <testcase classname="POST /heroes/" name="get-not-stable" />
+    <testcase classname="POST /heroes/" name="invalid-accepted">
+      <failure message="invalid input was accepted with 200 (body: age: wrong type (boolean))" type="invalid-accepted">invalid input was accepted with 200 (body: age: wrong type (boolean))
+seen 1 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:18001/heroes/' -H 'Content-Type: application/json' --data-raw '{"name":"","secret_name":"","age":true}'
+
+invalid input was accepted with 200 (body: team_id: wrong type (boolean))
+seen 1 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:18001/heroes/' -H 'Content-Type: application/json' --data-raw '{"name":"","secret_name":"","team_id":true}'</failure>
+    </testcase>
+    <testcase classname="POST /heroes/" name="no-response" />
+    <testcase classname="POST /heroes/" name="response-schema" />
+    <testcase classname="POST /heroes/" name="server-error" />
+    <testcase classname="POST /heroes/" name="slow-response" />
+    <testcase classname="POST /heroes/" name="undocumented-status" />
+    <testcase classname="POST /heroes/" name="use-after-delete" />
+    <testcase classname="POST /heroes/" name="valid-rejected" />
+    <testcase classname="GET /heroes/{hero_id}" name="content-type" />
+    <testcase classname="GET /heroes/{hero_id}" name="created-not-found" />
+    <testcase classname="GET /heroes/{hero_id}" name="get-not-stable" />
+    <testcase classname="GET /heroes/{hero_id}" name="invalid-accepted" />
+    <testcase classname="GET /heroes/{hero_id}" name="no-response" />
+    <testcase classname="GET /heroes/{hero_id}" name="response-schema" />
+    <testcase classname="GET /heroes/{hero_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter hero_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter hero_id = 2^63)
+seen 3 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18001/heroes/9223372036854775808'</failure>
+    </testcase>
+    <testcase classname="GET /heroes/{hero_id}" name="slow-response" />
+    <testcase classname="GET /heroes/{hero_id}" name="undocumented-status">
+      <failure message="status 404 is not documented (documented: 200, 422)" type="undocumented-status">status 404 is not documented (documented: 200, 422)
+seen 89 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18001/heroes/0'</failure>
+    </testcase>
+    <testcase classname="GET /heroes/{hero_id}" name="use-after-delete" />
+    <testcase classname="GET /heroes/{hero_id}" name="valid-rejected" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="content-type" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="created-not-found" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="get-not-stable" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="invalid-accepted" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="no-response" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="response-schema" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter hero_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter hero_id = 2^63)
+seen 3 time(s)
+curl -sS -i -X DELETE 'http://127.0.0.1:18001/heroes/9223372036854775808'</failure>
+    </testcase>
+    <testcase classname="DELETE /heroes/{hero_id}" name="slow-response" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="undocumented-status">
+      <failure message="status 404 is not documented (documented: 200, 422)" type="undocumented-status">status 404 is not documented (documented: 200, 422)
+seen 85 time(s)
+curl -sS -i -X DELETE 'http://127.0.0.1:18001/heroes/0'</failure>
+    </testcase>
+    <testcase classname="DELETE /heroes/{hero_id}" name="use-after-delete" />
+    <testcase classname="DELETE /heroes/{hero_id}" name="valid-rejected" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="content-type" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="created-not-found" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="get-not-stable" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="invalid-accepted" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="no-response" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="response-schema" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter hero_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter hero_id = 2^63)
+seen 7 time(s)
+curl -sS -i -X PATCH 'http://127.0.0.1:18001/heroes/9223372036854775808' -H 'Content-Type: application/json' --data-raw '{}'
+
+server answered 500 to a valid request (random valid input)
+seen 6 time(s)
+curl -sS -i -X PATCH 'http://127.0.0.1:18001/heroes/1' -H 'Content-Type: application/json' --data-raw '{"secret_name":null}'</failure>
+    </testcase>
+    <testcase classname="PATCH /heroes/{hero_id}" name="slow-response" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="undocumented-status">
+      <failure message="status 404 is not documented (documented: 200, 422)" type="undocumented-status">status 404 is not documented (documented: 200, 422)
+seen 75 time(s)
+curl -sS -i -X PATCH 'http://127.0.0.1:18001/heroes/0' -H 'Content-Type: application/json' --data-raw '{}'</failure>
+    </testcase>
+    <testcase classname="PATCH /heroes/{hero_id}" name="use-after-delete" />
+    <testcase classname="PATCH /heroes/{hero_id}" name="valid-rejected" />
+    <testcase classname="GET /teams/" name="content-type" />
+    <testcase classname="GET /teams/" name="created-not-found" />
+    <testcase classname="GET /teams/" name="get-not-stable" />
+    <testcase classname="GET /teams/" name="invalid-accepted" />
+    <testcase classname="GET /teams/" name="no-response" />
+    <testcase classname="GET /teams/" name="response-schema" />
+    <testcase classname="GET /teams/" name="server-error">
+      <failure message="server answered 500 to a valid request (query parameter offset = 2^63)" type="server-error">server answered 500 to a valid request (query parameter offset = 2^63)
+seen 3 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18001/teams/?offset=9223372036854775808'
+
+server answered 500 to a valid request (query parameter limit = -(2^63) - 1)
+seen 1 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18001/teams/?limit=-9223372036854775809'</failure>
+    </testcase>
+    <testcase classname="GET /teams/" name="slow-response" />
+    <testcase classname="GET /teams/" name="undocumented-status" />
+    <testcase classname="GET /teams/" name="use-after-delete" />
+    <testcase classname="GET /teams/" name="valid-rejected" />
+    <testcase classname="POST /teams/" name="content-type" />
+    <testcase classname="POST /teams/" name="created-not-found" />
+    <testcase classname="POST /teams/" name="get-not-stable" />
+    <testcase classname="POST /teams/" name="invalid-accepted" />
+    <testcase classname="POST /teams/" name="no-response" />
+    <testcase classname="POST /teams/" name="response-schema" />
+    <testcase classname="POST /teams/" name="server-error" />
+    <testcase classname="POST /teams/" name="slow-response" />
+    <testcase classname="POST /teams/" name="undocumented-status" />
+    <testcase classname="POST /teams/" name="use-after-delete" />
+    <testcase classname="POST /teams/" name="valid-rejected" />
+    <testcase classname="GET /teams/{team_id}" name="content-type" />
+    <testcase classname="GET /teams/{team_id}" name="created-not-found" />
+    <testcase classname="GET /teams/{team_id}" name="get-not-stable" />
+    <testcase classname="GET /teams/{team_id}" name="invalid-accepted" />
+    <testcase classname="GET /teams/{team_id}" name="no-response" />
+    <testcase classname="GET /teams/{team_id}" name="response-schema" />
+    <testcase classname="GET /teams/{team_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter team_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter team_id = 2^63)
+seen 3 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18001/teams/9223372036854775808'</failure>
+    </testcase>
+    <testcase classname="GET /teams/{team_id}" name="slow-response" />
+    <testcase classname="GET /teams/{team_id}" name="undocumented-status">
+      <failure message="status 404 is not documented (documented: 200, 422)" type="undocumented-status">status 404 is not documented (documented: 200, 422)
+seen 82 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18001/teams/0'</failure>
+    </testcase>
+    <testcase classname="GET /teams/{team_id}" name="use-after-delete" />
+    <testcase classname="GET /teams/{team_id}" name="valid-rejected" />
+    <testcase classname="DELETE /teams/{team_id}" name="content-type" />
+    <testcase classname="DELETE /teams/{team_id}" name="created-not-found" />
+    <testcase classname="DELETE /teams/{team_id}" name="get-not-stable" />
+    <testcase classname="DELETE /teams/{team_id}" name="invalid-accepted" />
+    <testcase classname="DELETE /teams/{team_id}" name="no-response" />
+    <testcase classname="DELETE /teams/{team_id}" name="response-schema" />
+    <testcase classname="DELETE /teams/{team_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter team_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter team_id = 2^63)
+seen 3 time(s)
+curl -sS -i -X DELETE 'http://127.0.0.1:18001/teams/9223372036854775808'</failure>
+    </testcase>
+    <testcase classname="DELETE /teams/{team_id}" name="slow-response" />
+    <testcase classname="DELETE /teams/{team_id}" name="undocumented-status">
+      <failure message="status 404 is not documented (documented: 200, 422)" type="undocumented-status">status 404 is not documented (documented: 200, 422)
+seen 85 time(s)
+curl -sS -i -X DELETE 'http://127.0.0.1:18001/teams/0'</failure>
+    </testcase>
+    <testcase classname="DELETE /teams/{team_id}" name="use-after-delete" />
+    <testcase classname="DELETE /teams/{team_id}" name="valid-rejected" />
+    <testcase classname="PATCH /teams/{team_id}" name="content-type" />
+    <testcase classname="PATCH /teams/{team_id}" name="created-not-found" />
+    <testcase classname="PATCH /teams/{team_id}" name="get-not-stable" />
+    <testcase classname="PATCH /teams/{team_id}" name="invalid-accepted" />
+    <testcase classname="PATCH /teams/{team_id}" name="no-response" />
+    <testcase classname="PATCH /teams/{team_id}" name="response-schema" />
+    <testcase classname="PATCH /teams/{team_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter team_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter team_id = 2^63)
+seen 5 time(s)
+curl -sS -i -X PATCH 'http://127.0.0.1:18001/teams/9223372036854775808' -H 'Content-Type: application/json' --data-raw '{}'
+
+server answered 500 to a valid request (random valid input)
+seen 3 time(s)
+curl -sS -i -X PATCH 'http://127.0.0.1:18001/teams/1' -H 'Content-Type: application/json' --data-raw '{"headquarters":null}'</failure>
+    </testcase>
+    <testcase classname="PATCH /teams/{team_id}" name="slow-response" />
+    <testcase classname="PATCH /teams/{team_id}" name="undocumented-status">
+      <failure message="status 404 is not documented (documented: 200, 422)" type="undocumented-status">status 404 is not documented (documented: 200, 422)
+seen 73 time(s)
+curl -sS -i -X PATCH 'http://127.0.0.1:18001/teams/0' -H 'Content-Type: application/json' --data-raw '{}'</failure>
+    </testcase>
+    <testcase classname="PATCH /teams/{team_id}" name="use-after-delete" />
+    <testcase classname="PATCH /teams/{team_id}" name="valid-rejected" />
+  </testsuite>
+</testsuites>

@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-sC6ePjWNpXesPoNHqp6itNB+2bjDfQnyVmGo+E1z1Ho='; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>specprobe report: specprobe demo shop</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:16px;
+max-width:1100px;margin:auto;color:#1b1f24;background:#fff}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+.sub{color:#57606a;margin:0 0 16px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.card{border:1px solid #d0d7de;border-radius:8px;padding:8px 14px;min-width:110px}
+.card b{display:block;font-size:20px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top;
+overflow-wrap:anywhere}
+th{font-size:13px;color:#57606a}
+.f{border:1px solid #d0d7de;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f h3{font-size:15px;margin:0 0 4px}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:600;
+margin-right:6px}
+.error{background:#ffebe9;color:#a40e26}.warning{background:#fff8c5;color:#7d4e00}
+.ok{color:#1a7f37;font-weight:600}
+pre{background:#f6f8fa;border-radius:6px;padding:8px;overflow-x:auto;white-space:pre-wrap;
+overflow-wrap:anywhere;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+margin:6px 0}
+details{margin:4px 0}summary{cursor:pointer;color:#57606a}
+@media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}
+.card,.f,td,th{border-color:#30363d}pre{background:#161b22}.sub,th,summary{color:#8b949e}
+.error{background:#4c1d24;color:#ffb3b8}.warning{background:#3d2f00;color:#f2cc60}
+.ok{color:#56d364}}
+</style></head><body>
+<h1>specprobe report</h1>
+<p class="sub">specprobe demo shop &middot; target http://127.0.0.1:60306 &middot; seed 1 &middot; 2026-12-24T14:20:14Z &middot; specprobe 0.1.0</p>
+<div class="cards">
+<div class="card"><b>1120</b>requests</div>
+<div class="card"><b>753</b>cases generated</div>
+<div class="card"><b>9</b>operations</div>
+<div class="card"><b>21</b>errors</div>
+<div class="card"><b>2</b>warnings</div>
+<div class="card"><b>1817</b>requests / s</div>
+</div>
+<h2>Findings</h2>
+<div class="f">
+<h3>1. <span class="tag error">error</span>undocumented-status &middot; DELETE /items/{itemId}</h3>
+<div>status 200 is not documented (documented: 204, 400, 404)</div><div class="sub">seen 5 time(s), first at request 388; shrunk using 0 extra request(s)</div>
+<div>Response: 200 application/json</div><pre>{&quot;deleted&quot;: true}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X DELETE &#x27;http://127.0.0.1:60306/items/1&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_delete_items_itemid_undocumented_status():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 200 is not documented (documented: 204, 400, 404)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;DELETE&#x27;, &#x27;http://127.0.0.1:60306/items/1&#x27;, {})
+    assert status != 200, &quot;status 200 is not documented&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>2. <span class="tag error">error</span>content-type &middot; DELETE /items/{itemId}</h3>
+<div>status 404 came back as text/html, documented: application/json</div><div class="sub">seen 87 time(s), first at request 387; shrunk using 35 extra request(s)</div>
+<div>Response: 404 text/html</div><pre>&lt;html&gt;&lt;body&gt;&lt;h1&gt;Not Found&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X DELETE &#x27;http://127.0.0.1:60306/items/91&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_delete_items_itemid_content_type():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 404 came back as text/html, documented: application/json&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;DELETE&#x27;, &#x27;http://127.0.0.1:60306/items/91&#x27;, {})
+    import specprobe
+
+    problems = specprobe.check_response(
+        &#x27;openapi.json&#x27;, &#x27;DELETE&#x27;, &#x27;/items/{itemId}&#x27;,
+        status, content_type, body,
+    )
+    assert not problems, problems
+</pre></details>
+</div>
+<div class="f">
+<h3>3. <span class="tag error">error</span>response-schema &middot; GET /items</h3>
+<div>status 200 body breaks the schema: /items/0: property &#x27;internal_cost&#x27; is not allowed; /items/1: property &#x27;internal_cost&#x27; is not allowed; /items/2: property &#x27;internal_cost&#x27; is not allowed</div><div class="sub">seen 29 time(s), first at request 4; shrunk using 0 extra request(s)</div>
+<div>Response: 200 application/json</div><pre>{&quot;items&quot;: [{&quot;id&quot;: 1, &quot;tags&quot;: [], &quot;name&quot;: &quot;hammer&quot;, &quot;price&quot;: 12.5, &quot;quantity&quot;: 30, &quot;category&quot;: &quot;tool&quot;, &quot;internal_cost&quot;: 7.5}, {&quot;id&quot;: 2, &quot;tags&quot;: [], &quot;name&quot;: &quot;M4 bolt&quot;, &quot;price&quot;: 0.2, &quot;quantity&quot;: 5000, &quot;category&quot;: &quot;part&quot;, &quot;internal_cost&quot;: 0.12}, {&quot;id&quot;: 3, &quot;tags&quot;: [], &quot;name&quot;: &quot;gift card&quot;, &quot;price&quot;: 25, &quot;quantity&quot;: 1, &quot;category&quot;: &quot;misc&quot;, &quot;internal_cost&quot;: 15.0}], &quot;total&quot;: 3}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:60306/items&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_items_response_schema():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 200 body breaks the schema: /items/0: property &#x27;internal_cost&#x27; is not allowed; /items/1: property &#x27;internal_cost&#x27; is not allowed; /items/2: property &#x27;internal_cost&#x27; is not allowed&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:60306/items&#x27;, {})
+    import specprobe
+
+    problems = specprobe.check_response(
+        &#x27;openapi.json&#x27;, &#x27;GET&#x27;, &#x27;/items&#x27;,
+        status, content_type, body,
+    )
+    assert not problems, problems
+</pre></details>
+</div>
+<div class="f">
+<h3>4. <span class="tag error">error</span>invalid-accepted &middot; GET /items</h3>
+<div>invalid input was accepted with 200 (query parameter limit = above maximum)</div><div class="sub">seen 1 time(s), first at request 20; shrunk using 1 extra request(s)</div>
+<div>Response: 200 application/json</div><pre>{&quot;items&quot;: [{&quot;id&quot;: 1, &quot;tags&quot;: [], &quot;name&quot;: &quot;hammer&quot;, &quot;price&quot;: 12.5, &quot;quantity&quot;: 30, &quot;category&quot;: &quot;tool&quot;, &quot;internal_cost&quot;: 7.5}, {&quot;id&quot;: 2, &quot;tags&quot;: [], &quot;name&quot;: &quot;M4 bolt&quot;, &quot;price&quot;: 0.2, &quot;quantity&quot;: 5000, &quot;category&quot;: &quot;part&quot;, &quot;internal_cost&quot;: 0.12}, {&quot;id&quot;: 3, &quot;tags&quot;: [], &quot;name&quot;: &quot;gift card&quot;, &quot;price&quot;: 25, &quot;quantity&quot;: 1, &quot;category&quot;: &quot;misc&quot;, &quot;internal_cost&quot;: 15.0}], &quot;total&quot;: 3}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:60306/items?limit=51&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_items_invalid_accepted():
+    &quot;&quot;&quot;Found by specprobe (seed 1): invalid input was accepted with 200 (query parameter limit = above maximum)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:60306/items?limit=51&#x27;, {})
+    assert 400 &lt;= status &lt; 500, f&quot;invalid input was accepted with {status}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>5. <span class="tag error">error</span>content-type &middot; GET /items/{itemId}</h3>
+<div>status 404 came back as text/html, documented: application/json</div><div class="sub">seen 87 time(s), first at request 185; shrunk using 29 extra request(s)</div>
+<div>Response: 404 text/html</div><pre>&lt;html&gt;&lt;body&gt;&lt;h1&gt;Not Found&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:60306/items/91&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_items_itemid_content_type():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 404 came back as text/html, documented: application/json&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:60306/items/91&#x27;, {})
+    import specprobe
+
+    problems = specprobe.check_response(
+        &#x27;openapi.json&#x27;, &#x27;GET&#x27;, &#x27;/items/{itemId}&#x27;,
+        status, content_type, body,
+    )
+    assert not problems, problems
+</pre></details>
+</div>
+<div class="f">
+<h3>6. <span class="tag error">error</span>response-schema &middot; GET /items/{itemId}</h3>
+<div>status 200 body breaks the schema: (root): property &#x27;internal_cost&#x27; is not allowed</div><div class="sub">seen 27 time(s), first at request 187; shrunk using 5 extra request(s)</div>
+<div>Response: 200 application/json</div><pre>{&quot;id&quot;: 1, &quot;tags&quot;: [], &quot;name&quot;: &quot;hammer&quot;, &quot;price&quot;: 12.5, &quot;quantity&quot;: 30, &quot;category&quot;: &quot;tool&quot;, &quot;internal_cost&quot;: 7.5}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:60306/items/1&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_items_itemid_response_schema():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 200 body breaks the schema: (root): property &#x27;internal_cost&#x27; is not allowed&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:60306/items/1&#x27;, {})
+    import specprobe
+
+    problems = specprobe.check_response(
+        &#x27;openapi.json&#x27;, &#x27;GET&#x27;, &#x27;/items/{itemId}&#x27;,
+        status, content_type, body,
+    )
+    assert not problems, problems
+</pre></details>
+</div>
+<div class="f">
+<h3>7. <span class="tag error">error</span>use-after-delete &middot; GET /items/{itemId}</h3>
+<div>DELETE /items/{itemId} answered 200, but GET /items/{itemId} still answers 200 afterwards</div><div class="sub">seen 2 time(s), first at request 784; shrunk using 0 extra request(s)</div>
+<div>Response: 200 application/json</div><pre>{&quot;id&quot;: 91, &quot;tags&quot;: [&quot;43ROvmE2mPs9&quot;, &quot;Jhy&quot;, &quot;hmZobh5gK&quot;], &quot;name&quot;: &quot;JMJAZszPAFvjt&quot;, &quot;price&quot;: 98107, &quot;quantity&quot;: 584, &quot;category&quot;: &quot;tool&quot;, &quot;internal_cost&quot;: 58864.2}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/items&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;Hmvf8i1vKV6&quot;,&quot;price&quot;:93832.33,&quot;quantity&quot;:8727,&quot;category&quot;:&quot;tool&quot;}&#x27;
+curl -sS -i -X DELETE &#x27;http://127.0.0.1:60306/items/91&#x27;
+curl -sS -i -X GET &#x27;http://127.0.0.1:60306/items/91&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_items_itemid_use_after_delete():
+    &quot;&quot;&quot;Found by specprobe (seed 1): DELETE /items/{itemId} answered 200, but GET /items/{itemId} still answers 200 afterwards&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    # setup step; ids in the next URL come from this response
+    send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/items&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;Hmvf8i1vKV6&quot;,&quot;price&quot;:93832.33,&quot;quantity&quot;:8727,&quot;category&quot;:&quot;tool&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    # setup step; ids in the next URL come from this response
+    send(&#x27;DELETE&#x27;, &#x27;http://127.0.0.1:60306/items/91&#x27;, {})
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:60306/items/91&#x27;, {})
+    assert status in (404, 410), f&quot;deleted resource still answers {status}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>8. <span class="tag error">error</span>response-schema &middot; GET /search</h3>
+<div>status 200 body breaks the schema: /results/0: property &#x27;internal_cost&#x27; is not allowed; /results/1: property &#x27;internal_cost&#x27; is not allowed; /results/2: required property &#x27;price&#x27; is missing (+2 more)</div><div class="sub">seen 7 time(s), first at request 585; shrunk using 0 extra request(s)</div>
+<div>Response: 200 application/json</div><pre>{&quot;query&quot;: &quot;a&quot;, &quot;results&quot;: [{&quot;id&quot;: 3, &quot;tags&quot;: [], &quot;name&quot;: &quot;gift card&quot;, &quot;price&quot;: 25, &quot;quantity&quot;: 1, &quot;category&quot;: &quot;misc&quot;, &quot;internal_cost&quot;: 15.0}, {&quot;id&quot;: 4, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;price&quot;: 94776.6, &quot;quantity&quot;: 9576, &quot;category&quot;: &quot;misc&quot;, &quot;internal_cost&quot;: 56865.96}, {&quot;id&quot;: 6, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;quantity&quot;: 9576, &quot;category&quot;: &quot;misc&quot;}, {&quot;id&quot;: 7, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;category&quot;: &quot;misc&quot;}, {&quot;id&quot;: 9, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;price&quot;: 93856.23, &quot;quantity&quot;: 777, &quot;category&quot;: &quot;part&quot;, &quot;internal_cost&quot;: 56313.74}, {&quot;id&quot;: 10, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;quantity&quot;: 777, &quot;category&quot;: &quot;part&quot;}, {&quot;id&quot;: 11, &quot;tags...</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:60306/search?q=a&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_search_response_schema():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 200 body breaks the schema: /results/0: property &#x27;internal_cost&#x27; is not allowed; /results/1: property &#x27;internal_cost&#x27; is not allowed; /results/2: required property &#x27;price&#x27; is missing (+2 more)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:60306/search?q=a&#x27;, {})
+    import specprobe
+
+    problems = specprobe.check_response(
+        &#x27;openapi.json&#x27;, &#x27;GET&#x27;, &#x27;/search&#x27;,
+        status, content_type, body,
+    )
+    assert not problems, problems
+</pre></details>
+</div>
+<div class="f">
+<h3>9. <span class="tag error">error</span>invalid-accepted &middot; GET /search</h3>
+<div>invalid input was accepted with 200 (query parameter sort = value outside enum)</div><div class="sub">seen 1 time(s), first at request 595; shrunk using 4 extra request(s)</div>
+<div>Response: 200 application/json</div><pre>{&quot;query&quot;: &quot;a&quot;, &quot;results&quot;: [{&quot;id&quot;: 3, &quot;tags&quot;: [], &quot;name&quot;: &quot;gift card&quot;, &quot;price&quot;: 25, &quot;quantity&quot;: 1, &quot;category&quot;: &quot;misc&quot;, &quot;internal_cost&quot;: 15.0}, {&quot;id&quot;: 4, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;price&quot;: 94776.6, &quot;quantity&quot;: 9576, &quot;category&quot;: &quot;misc&quot;, &quot;internal_cost&quot;: 56865.96}, {&quot;id&quot;: 6, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;quantity&quot;: 9576, &quot;category&quot;: &quot;misc&quot;}, {&quot;id&quot;: 7, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;category&quot;: &quot;misc&quot;}, {&quot;id&quot;: 9, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;price&quot;: 93856.23, &quot;quantity&quot;: 777, &quot;category&quot;: &quot;part&quot;, &quot;internal_cost&quot;: 56313.74}, {&quot;id&quot;: 10, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;quantity&quot;: 777, &quot;category&quot;: &quot;part&quot;}, {&quot;id&quot;: 11, &quot;tags...</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:60306/search?q=a&amp;sort=&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_search_invalid_accepted():
+    &quot;&quot;&quot;Found by specprobe (seed 1): invalid input was accepted with 200 (query parameter sort = value outside enum)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:60306/search?q=a&amp;sort=&#x27;, {})
+    assert 400 &lt;= status &lt; 500, f&quot;invalid input was accepted with {status}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>10. <span class="tag error">error</span>server-error &middot; POST /items</h3>
+<div>server answered 500 to a valid request (random valid input (required parts only))</div><div class="sub">seen 4 time(s), first at request 85; shrunk using 12 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;error&quot;: &quot;internal error: UnicodeEncodeError&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/items&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;文&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_post_items_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (random valid input (required parts only))&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/items&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;文&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>11. <span class="tag error">error</span>server-error &middot; POST /items</h3>
+<div>server answered 500 to a valid request (body: name: non-ASCII letters)</div><div class="sub">seen 6 time(s), first at request 88; shrunk using 10 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;error&quot;: &quot;internal error: UnicodeEncodeError&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/items&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;ë&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_post_items_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (body: name: non-ASCII letters)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/items&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;ë&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>12. <span class="tag error">error</span>server-error &middot; POST /items</h3>
+<div>server answered 500 to a valid request (body: description: null)</div><div class="sub">seen 1 time(s), first at request 154; shrunk using 7 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;error&quot;: &quot;internal error: AttributeError&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/items&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;a&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;,&quot;description&quot;:null}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_post_items_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (body: description: null)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/items&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;a&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;,&quot;description&quot;:null}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>13. <span class="tag error">error</span>response-schema &middot; POST /items</h3>
+<div>status 201 body breaks the schema: (root): required property &#x27;price&#x27; is missing; (root): required property &#x27;quantity&#x27; is missing</div><div class="sub">seen 62 time(s), first at request 86; shrunk using 5 extra request(s)</div>
+<div>Response: 201 application/json</div><pre>{&quot;id&quot;: 11, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;category&quot;: &quot;part&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/items&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;a&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_post_items_response_schema():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 201 body breaks the schema: (root): required property &#x27;price&#x27; is missing; (root): required property &#x27;quantity&#x27; is missing&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/items&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;a&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    import specprobe
+
+    problems = specprobe.check_response(
+        &#x27;openapi.json&#x27;, &#x27;POST&#x27;, &#x27;/items&#x27;,
+        status, content_type, body,
+    )
+    assert not problems, problems
+</pre></details>
+</div>
+<div class="f">
+<h3>14. <span class="tag error">error</span>invalid-accepted &middot; POST /orders</h3>
+<div>invalid input was accepted with 201 (body: lines: item: quantity: below minimum)</div><div class="sub">seen 1 time(s), first at request 567; shrunk using 23 extra request(s)</div>
+<div>Response: 201 application/json</div><pre>{&quot;total&quot;: 0.0, &quot;status&quot;: &quot;placed&quot;, &quot;id&quot;: 58}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/orders&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;lines&quot;:[{&quot;sku&quot;:&quot;EUI-2084&quot;,&quot;quantity&quot;:0,&quot;unitPrice&quot;:0}]}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_post_orders_invalid_accepted():
+    &quot;&quot;&quot;Found by specprobe (seed 1): invalid input was accepted with 201 (body: lines: item: quantity: below minimum)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/orders&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;lines&quot;:[{&quot;sku&quot;:&quot;EUI-2084&quot;,&quot;quantity&quot;:0,&quot;unitPrice&quot;:0}]}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert 400 &lt;= status &lt; 500, f&quot;invalid input was accepted with {status}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>15. <span class="tag error">error</span>server-error &middot; POST /stats</h3>
+<div>server answered 500 to a valid request (body: only required properties)</div><div class="sub">seen 1 time(s), first at request 686; shrunk using 0 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;error&quot;: &quot;internal error: ZeroDivisionError&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/stats&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;values&quot;:[]}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_post_stats_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (body: only required properties)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/stats&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;values&quot;:[]}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>16. <span class="tag error">error</span>server-error &middot; PUT /items/{itemId}</h3>
+<div>server answered 500 to a valid request (path parameter itemId = minimum)</div><div class="sub">seen 2 time(s), first at request 288; shrunk using 10 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;error&quot;: &quot;internal error: UnicodeEncodeError&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PUT &#x27;http://127.0.0.1:60306/items/1&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;ñ&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_put_items_itemid_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (path parameter itemId = minimum)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PUT&#x27;, &#x27;http://127.0.0.1:60306/items/1&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;ñ&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>17. <span class="tag error">error</span>server-error &middot; PUT /items/{itemId}</h3>
+<div>server answered 500 to a valid request (body: every property)</div><div class="sub">seen 2 time(s), first at request 300; shrunk using 31 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;error&quot;: &quot;internal error: AttributeError&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PUT &#x27;http://127.0.0.1:60306/items/1&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;a&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;,&quot;description&quot;:null}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_put_items_itemid_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (body: every property)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PUT&#x27;, &#x27;http://127.0.0.1:60306/items/1&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;a&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;,&quot;description&quot;:null}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>18. <span class="tag error">error</span>server-error &middot; PUT /items/{itemId}</h3>
+<div>server answered 500 to a valid request (random valid input)</div><div class="sub">seen 4 time(s), first at request 303; shrunk using 18 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;error&quot;: &quot;internal error: UnicodeEncodeError&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PUT &#x27;http://127.0.0.1:60306/items/1&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;文&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;tool&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_put_items_itemid_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (random valid input)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PUT&#x27;, &#x27;http://127.0.0.1:60306/items/1&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;文&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;tool&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>19. <span class="tag error">error</span>server-error &middot; PUT /items/{itemId}</h3>
+<div>server answered 500 to a valid request (body: name: non-ASCII letters)</div><div class="sub">seen 6 time(s), first at request 306; shrunk using 20 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;error&quot;: &quot;internal error: UnicodeEncodeError&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PUT &#x27;http://127.0.0.1:60306/items/1&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;ë&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_put_items_itemid_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (body: name: non-ASCII letters)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PUT&#x27;, &#x27;http://127.0.0.1:60306/items/1&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;ë&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>20. <span class="tag error">error</span>content-type &middot; PUT /items/{itemId}</h3>
+<div>status 404 came back as text/html, documented: application/json</div><div class="sub">seen 60 time(s), first at request 287; shrunk using 60 extra request(s)</div>
+<div>Response: 404 text/html</div><pre>&lt;html&gt;&lt;body&gt;&lt;h1&gt;Not Found&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PUT &#x27;http://127.0.0.1:60306/items/119&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;HpdW5&quot;,&quot;price&quot;:71980.05,&quot;quantity&quot;:1109,&quot;category&quot;:&quot;misc&quot;,&quot;tags&quot;:[&quot;bec&quot;]}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_put_items_itemid_content_type():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 404 came back as text/html, documented: application/json&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PUT&#x27;, &#x27;http://127.0.0.1:60306/items/119&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;HpdW5&quot;,&quot;price&quot;:71980.05,&quot;quantity&quot;:1109,&quot;category&quot;:&quot;misc&quot;,&quot;tags&quot;:[&quot;bec&quot;]}&#x27;.encode(&#x27;utf-8&#x27;))
+    import specprobe
+
+    problems = specprobe.check_response(
+        &#x27;openapi.json&#x27;, &#x27;PUT&#x27;, &#x27;/items/{itemId}&#x27;,
+        status, content_type, body,
+    )
+    assert not problems, problems
+</pre></details>
+</div>
+<div class="f">
+<h3>21. <span class="tag error">error</span>response-schema &middot; PUT /items/{itemId}</h3>
+<div>status 200 body breaks the schema: (root): required property &#x27;price&#x27; is missing; (root): required property &#x27;quantity&#x27; is missing</div><div class="sub">seen 17 time(s), first at request 775; shrunk using 11 extra request(s)</div>
+<div>Response: 200 application/json</div><pre>{&quot;id&quot;: 91, &quot;tags&quot;: [], &quot;name&quot;: &quot;a&quot;, &quot;category&quot;: &quot;misc&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/items&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;Hmvf8i1vKV6&quot;,&quot;price&quot;:93832.33,&quot;quantity&quot;:8727,&quot;category&quot;:&quot;tool&quot;}&#x27;
+curl -sS -i -X PUT &#x27;http://127.0.0.1:60306/items/91&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;a&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_put_items_itemid_response_schema():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 200 body breaks the schema: (root): required property &#x27;price&#x27; is missing; (root): required property &#x27;quantity&#x27; is missing&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    # setup step; ids in the next URL come from this response
+    send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/items&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;Hmvf8i1vKV6&quot;,&quot;price&quot;:93832.33,&quot;quantity&quot;:8727,&quot;category&quot;:&quot;tool&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    status, content_type, body = send(&#x27;PUT&#x27;, &#x27;http://127.0.0.1:60306/items/91&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;a&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    import specprobe
+
+    problems = specprobe.check_response(
+        &#x27;openapi.json&#x27;, &#x27;PUT&#x27;, &#x27;/items/{itemId}&#x27;,
+        status, content_type, body,
+    )
+    assert not problems, problems
+</pre></details>
+</div>
+<div class="f">
+<h3>22. <span class="tag warning">warning</span>valid-rejected &middot; POST /items</h3>
+<div>valid input was refused with 400 (body: name: longest allowed string)</div><div class="sub">seen 1 time(s), first at request 98; shrunk using 11 extra request(s)</div>
+<div>Response: 400 application/json</div><pre>{&quot;error&quot;: &quot;name must be 1 to 40 characters&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:60306/items&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_post_items_valid_rejected():
+    &quot;&quot;&quot;Found by specprobe (seed 1): valid input was refused with 400 (body: name: longest allowed string)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:60306/items&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;part&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status not in (400, 422), f&quot;valid input was refused with {status}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>23. <span class="tag warning">warning</span>valid-rejected &middot; PUT /items/{itemId}</h3>
+<div>valid input was refused with 400 (body: name: longest allowed string)</div><div class="sub">seen 1 time(s), first at request 308; shrunk using 19 extra request(s)</div>
+<div>Response: 400 application/json</div><pre>{&quot;error&quot;: &quot;name must be 1 to 40 characters&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PUT &#x27;http://127.0.0.1:60306/items/1&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_put_items_itemid_valid_rejected():
+    &quot;&quot;&quot;Found by specprobe (seed 1): valid input was refused with 400 (body: name: longest allowed string)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PUT&#x27;, &#x27;http://127.0.0.1:60306/items/1&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,&quot;price&quot;:0,&quot;quantity&quot;:0,&quot;category&quot;:&quot;misc&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status not in (400, 422), f&quot;valid input was refused with {status}&quot;
+</pre></details>
+</div>
+<h2>Operations</h2><div class="tw"><table>
+<tr><th>Operation</th><th>Cases</th><th>Valid</th><th>Invalid</th><th>Status codes</th><th>Findings</th></tr>
+<tr><td>GET /health</td><td>1</td><td>1</td><td>0</td><td>200x1</td><td>0</td></tr>
+<tr><td>GET /items</td><td>79</td><td>66</td><td>13</td><td>200x67 400x12</td><td>2</td></tr>
+<tr><td>POST /items</td><td>100</td><td>73</td><td>27</td><td>201x63 400x28 500x11</td><td>5</td></tr>
+<tr><td>GET /items/{itemId}</td><td>115</td><td>94</td><td>5</td><td>200x27 400x5 404x87</td><td>3</td></tr>
+<tr><td>PUT /items/{itemId}</td><td>118</td><td>74</td><td>26</td><td>200x17 400x27 404x60 500x14</td><td>7</td></tr>
+<tr><td>DELETE /items/{itemId}</td><td>95</td><td>90</td><td>5</td><td>200x5 400x5 404x87</td><td>2</td></tr>
+<tr><td>POST /orders</td><td>100</td><td>54</td><td>46</td><td>201x57 400x45</td><td>1</td></tr>
+<tr><td>GET /search</td><td>100</td><td>96</td><td>4</td><td>200x97 400x3</td><td>2</td></tr>
+<tr><td>POST /stats</td><td>79</td><td>63</td><td>16</td><td>200x64 400x16 500x1</td><td>1</td></tr>
+</table></div>
+<p class="sub">Checks run: content-type, created-not-found, get-not-stable, invalid-accepted, no-response, response-schema, server-error, slow-response, undocumented-status, use-after-delete, valid-rejected</p>
+</body></html>

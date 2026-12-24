@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-sC6ePjWNpXesPoNHqp6itNB+2bjDfQnyVmGo+E1z1Ho='; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>specprobe report: APIFlask</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:16px;
+max-width:1100px;margin:auto;color:#1b1f24;background:#fff}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+.sub{color:#57606a;margin:0 0 16px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.card{border:1px solid #d0d7de;border-radius:8px;padding:8px 14px;min-width:110px}
+.card b{display:block;font-size:20px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top;
+overflow-wrap:anywhere}
+th{font-size:13px;color:#57606a}
+.f{border:1px solid #d0d7de;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f h3{font-size:15px;margin:0 0 4px}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:600;
+margin-right:6px}
+.error{background:#ffebe9;color:#a40e26}.warning{background:#fff8c5;color:#7d4e00}
+.ok{color:#1a7f37;font-weight:600}
+pre{background:#f6f8fa;border-radius:6px;padding:8px;overflow-x:auto;white-space:pre-wrap;
+overflow-wrap:anywhere;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+margin:6px 0}
+details{margin:4px 0}summary{cursor:pointer;color:#57606a}
+@media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}
+.card,.f,td,th{border-color:#30363d}pre{background:#161b22}.sub,th,summary{color:#8b949e}
+.error{background:#4c1d24;color:#ffb3b8}.warning{background:#3d2f00;color:#f2cc60}
+.ok{color:#56d364}}
+</style></head><body>
+<h1>specprobe report</h1>
+<p class="sub">APIFlask &middot; target http://127.0.0.1:18003 &middot; seed 1 &middot; 2026-12-24T14:20:13Z &middot; specprobe 0.1.0</p>
+<div class="cards">
+<div class="card"><b>380</b>requests</div>
+<div class="card"><b>366</b>cases generated</div>
+<div class="card"><b>6</b>operations</div>
+<div class="card"><b>3</b>errors</div>
+<div class="card"><b>1</b>warnings</div>
+<div class="card"><b>743</b>requests / s</div>
+</div>
+<h2>Findings</h2>
+<div class="f">
+<h3>1. <span class="tag error">error</span>server-error &middot; DELETE /pets/{pet_id}</h3>
+<div>server answered 500 to a valid request (path parameter pet_id = 2^63)</div><div class="sub">seen 2 time(s), first at request 190; shrunk using 3 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;detail&quot;:{},&quot;message&quot;:&quot;Internal Server Error&quot;}
+</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X DELETE &#x27;http://127.0.0.1:18003/pets/9223372036854775808&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_delete_pets_pet_id_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (path parameter pet_id = 2^63)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;DELETE&#x27;, &#x27;http://127.0.0.1:18003/pets/9223372036854775808&#x27;, {})
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>2. <span class="tag error">error</span>server-error &middot; GET /pets/{pet_id}</h3>
+<div>server answered 500 to a valid request (path parameter pet_id = 2^63)</div><div class="sub">seen 2 time(s), first at request 91; shrunk using 3 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;detail&quot;:{},&quot;message&quot;:&quot;Internal Server Error&quot;}
+</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:18003/pets/9223372036854775808&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_pets_pet_id_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (path parameter pet_id = 2^63)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:18003/pets/9223372036854775808&#x27;, {})
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>3. <span class="tag error">error</span>server-error &middot; PATCH /pets/{pet_id}</h3>
+<div>server answered 500 to a valid request (path parameter pet_id = 2^63)</div><div class="sub">seen 2 time(s), first at request 293; shrunk using 3 extra request(s)</div>
+<div>Response: 500 application/json</div><pre>{&quot;detail&quot;:{},&quot;message&quot;:&quot;Internal Server Error&quot;}
+</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PATCH &#x27;http://127.0.0.1:18003/pets/9223372036854775808&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_patch_pets_pet_id_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (path parameter pet_id = 2^63)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PATCH&#x27;, &#x27;http://127.0.0.1:18003/pets/9223372036854775808&#x27;, {})
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>4. <span class="tag warning">warning</span>valid-rejected &middot; POST /pets</h3>
+<div>valid input was refused with 422 (random valid input (required parts only))</div><div class="sub">seen 3 time(s), first at request 5; shrunk using 0 extra request(s)</div>
+<div>Response: 422 application/json</div><pre>{&quot;detail&quot;:{&quot;json&quot;:{&quot;category&quot;:[&quot;Missing data for required field.&quot;],&quot;name&quot;:[&quot;Missing data for required field.&quot;]}},&quot;message&quot;:&quot;Validation error&quot;}
+</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:18003/pets&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_post_pets_valid_rejected():
+    &quot;&quot;&quot;Found by specprobe (seed 1): valid input was refused with 422 (random valid input (required parts only))&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:18003/pets&#x27;, {})
+    assert status not in (400, 422), f&quot;valid input was refused with {status}&quot;
+</pre></details>
+</div>
+<h2>Operations</h2><div class="tw"><table>
+<tr><th>Operation</th><th>Cases</th><th>Valid</th><th>Invalid</th><th>Status codes</th><th>Findings</th></tr>
+<tr><td>GET /</td><td>1</td><td>1</td><td>0</td><td>200x1</td><td>0</td></tr>
+<tr><td>GET /pets</td><td>1</td><td>1</td><td>0</td><td>200x1</td><td>0</td></tr>
+<tr><td>POST /pets</td><td>72</td><td>49</td><td>23</td><td>201x48 422x26</td><td>1</td></tr>
+<tr><td>GET /pets/{pet_id}</td><td>98</td><td>94</td><td>4</td><td>200x1 404x95 500x2</td><td>1</td></tr>
+<tr><td>DELETE /pets/{pet_id}</td><td>96</td><td>92</td><td>4</td><td>204x1 404x93 500x2</td><td>1</td></tr>
+<tr><td>PATCH /pets/{pet_id}</td><td>98</td><td>73</td><td>25</td><td>200x2 404x73 422x21 500x2</td><td>1</td></tr>
+</table></div>
+<p class="sub">Checks run: content-type, created-not-found, get-not-stable, invalid-accepted, no-response, response-schema, server-error, slow-response, undocumented-status, use-after-delete, valid-rejected</p>
+</body></html>

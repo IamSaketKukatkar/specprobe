@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+  <testsuite name="specprobe" hostname="localhost" tests="99" failures="16" errors="0" skipped="0" time="0.616" timestamp="2026-12-24T14:20:14">
+    <testcase classname="GET /health" name="content-type" />
+    <testcase classname="GET /health" name="created-not-found" />
+    <testcase classname="GET /health" name="get-not-stable" />
+    <testcase classname="GET /health" name="invalid-accepted" />
+    <testcase classname="GET /health" name="no-response" />
+    <testcase classname="GET /health" name="response-schema" />
+    <testcase classname="GET /health" name="server-error" />
+    <testcase classname="GET /health" name="slow-response" />
+    <testcase classname="GET /health" name="undocumented-status" />
+    <testcase classname="GET /health" name="use-after-delete" />
+    <testcase classname="GET /health" name="valid-rejected" />
+    <testcase classname="GET /items" name="content-type" />
+    <testcase classname="GET /items" name="created-not-found" />
+    <testcase classname="GET /items" name="get-not-stable" />
+    <testcase classname="GET /items" name="invalid-accepted">
+      <failure message="invalid input was accepted with 200 (query parameter limit = above maximum)" type="invalid-accepted">invalid input was accepted with 200 (query parameter limit = above maximum)
+seen 1 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:60306/items?limit=51'</failure>
+    </testcase>
+    <testcase classname="GET /items" name="no-response" />
+    <testcase classname="GET /items" name="response-schema">
+      <failure message="status 200 body breaks the schema: /items/0: property 'internal_cost' is not allowed; /items/1: property 'internal_cost' is not allowed; /items/2: property 'internal_cost' is not allowed" type="response-schema">status 200 body breaks the schema: /items/0: property 'internal_cost' is not allowed; /items/1: property 'internal_cost' is not allowed; /items/2: property 'internal_cost' is not allowed
+seen 29 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:60306/items'</failure>
+    </testcase>
+    <testcase classname="GET /items" name="server-error" />
+    <testcase classname="GET /items" name="slow-response" />
+    <testcase classname="GET /items" name="undocumented-status" />
+    <testcase classname="GET /items" name="use-after-delete" />
+    <testcase classname="GET /items" name="valid-rejected" />
+    <testcase classname="POST /items" name="content-type" />
+    <testcase classname="POST /items" name="created-not-found" />
+    <testcase classname="POST /items" name="get-not-stable" />
+    <testcase classname="POST /items" name="invalid-accepted" />
+    <testcase classname="POST /items" name="no-response" />
+    <testcase classname="POST /items" name="response-schema">
+      <failure message="status 201 body breaks the schema: (root): required property 'price' is missing; (root): required property 'quantity' is missing" type="response-schema">status 201 body breaks the schema: (root): required property 'price' is missing; (root): required property 'quantity' is missing
+seen 62 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:60306/items' -H 'Content-Type: application/json' --data-raw '{"name":"a","price":0,"quantity":0,"category":"part"}'</failure>
+    </testcase>
+    <testcase classname="POST /items" name="server-error">
+      <failure message="server answered 500 to a valid request (random valid input (required parts only))" type="server-error">server answered 500 to a valid request (random valid input (required parts only))
+seen 4 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:60306/items' -H 'Content-Type: application/json' --data-raw '{"name":"文","price":0,"quantity":0,"category":"misc"}'
+
+server answered 500 to a valid request (body: name: non-ASCII letters)
+seen 6 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:60306/items' -H 'Content-Type: application/json' --data-raw '{"name":"ë","price":0,"quantity":0,"category":"part"}'
+
+server answered 500 to a valid request (body: description: null)
+seen 1 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:60306/items' -H 'Content-Type: application/json' --data-raw '{"name":"a","price":0,"quantity":0,"category":"part","description":null}'</failure>
+    </testcase>
+    <testcase classname="POST /items" name="slow-response" />
+    <testcase classname="POST /items" name="undocumented-status" />
+    <testcase classname="POST /items" name="use-after-delete" />
+    <testcase classname="POST /items" name="valid-rejected">
+      <system-out>valid input was refused with 400 (body: name: longest allowed string)
+seen 1 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:60306/items' -H 'Content-Type: application/json' --data-raw '{"name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","price":0,"quantity":0,"category":"part"}'</system-out>
+    </testcase>
+    <testcase classname="GET /items/{itemId}" name="content-type">
+      <failure message="status 404 came back as text/html, documented: application/json" type="content-type">status 404 came back as text/html, documented: application/json
+seen 87 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:60306/items/91'</failure>
+    </testcase>
+    <testcase classname="GET /items/{itemId}" name="created-not-found" />
+    <testcase classname="GET /items/{itemId}" name="get-not-stable" />
+    <testcase classname="GET /items/{itemId}" name="invalid-accepted" />
+    <testcase classname="GET /items/{itemId}" name="no-response" />
+    <testcase classname="GET /items/{itemId}" name="response-schema">
+      <failure message="status 200 body breaks the schema: (root): property 'internal_cost' is not allowed" type="response-schema">status 200 body breaks the schema: (root): property 'internal_cost' is not allowed
+seen 27 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:60306/items/1'</failure>
+    </testcase>
+    <testcase classname="GET /items/{itemId}" name="server-error" />
+    <testcase classname="GET /items/{itemId}" name="slow-response" />
+    <testcase classname="GET /items/{itemId}" name="undocumented-status" />
+    <testcase classname="GET /items/{itemId}" name="use-after-delete">
+      <failure message="DELETE /items/{itemId} answered 200, but GET /items/{itemId} still answers 200 afterwards" type="use-after-delete">DELETE /items/{itemId} answered 200, but GET /items/{itemId} still answers 200 afterwards
+seen 2 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:60306/items/91'</failure>
+    </testcase>
+    <testcase classname="GET /items/{itemId}" name="valid-rejected" />
+    <testcase classname="PUT /items/{itemId}" name="content-type">
+      <failure message="status 404 came back as text/html, documented: application/json" type="content-type">status 404 came back as text/html, documented: application/json
+seen 60 time(s)
+curl -sS -i -X PUT 'http://127.0.0.1:60306/items/119' -H 'Content-Type: application/json' --data-raw '{"name":"HpdW5","price":71980.05,"quantity":1109,"category":"misc","tags":["bec"]}'</failure>
+    </testcase>
+    <testcase classname="PUT /items/{itemId}" name="created-not-found" />
+    <testcase classname="PUT /items/{itemId}" name="get-not-stable" />
+    <testcase classname="PUT /items/{itemId}" name="invalid-accepted" />
+    <testcase classname="PUT /items/{itemId}" name="no-response" />
+    <testcase classname="PUT /items/{itemId}" name="response-schema">
+      <failure message="status 200 body breaks the schema: (root): required property 'price' is missing; (root): required property 'quantity' is missing" type="response-schema">status 200 body breaks the schema: (root): required property 'price' is missing; (root): required property 'quantity' is missing
+seen 17 time(s)
+curl -sS -i -X PUT 'http://127.0.0.1:60306/items/91' -H 'Content-Type: application/json' --data-raw '{"name":"a","price":0,"quantity":0,"category":"misc"}'</failure>
+    </testcase>
+    <testcase classname="PUT /items/{itemId}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter itemId = minimum)" type="server-error">server answered 500 to a valid request (path parameter itemId = minimum)
+seen 2 time(s)
+curl -sS -i -X PUT 'http://127.0.0.1:60306/items/1' -H 'Content-Type: application/json' --data-raw '{"name":"ñ","price":0,"quantity":0,"category":"misc"}'
+
+server answered 500 to a valid request (body: every property)
+seen 2 time(s)
+curl -sS -i -X PUT 'http://127.0.0.1:60306/items/1' -H 'Content-Type: application/json' --data-raw '{"name":"a","price":0,"quantity":0,"category":"misc","description":null}'
+
+server answered 500 to a valid request (random valid input)
+seen 4 time(s)
+curl -sS -i -X PUT 'http://127.0.0.1:60306/items/1' -H 'Content-Type: application/json' --data-raw '{"name":"文","price":0,"quantity":0,"category":"tool"}'
+
+server answered 500 to a valid request (body: name: non-ASCII letters)
+seen 6 time(s)
+curl -sS -i -X PUT 'http://127.0.0.1:60306/items/1' -H 'Content-Type: application/json' --data-raw '{"name":"ë","price":0,"quantity":0,"category":"part"}'</failure>
+    </testcase>
+    <testcase classname="PUT /items/{itemId}" name="slow-response" />
+    <testcase classname="PUT /items/{itemId}" name="undocumented-status" />
+    <testcase classname="PUT /items/{itemId}" name="use-after-delete" />
+    <testcase classname="PUT /items/{itemId}" name="valid-rejected">
+      <system-out>valid input was refused with 400 (body: name: longest allowed string)
+seen 1 time(s)
+curl -sS -i -X PUT 'http://127.0.0.1:60306/items/1' -H 'Content-Type: application/json' --data-raw '{"name":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","price":0,"quantity":0,"category":"misc"}'</system-out>
+    </testcase>
+    <testcase classname="DELETE /items/{itemId}" name="content-type">
+      <failure message="status 404 came back as text/html, documented: application/json" type="content-type">status 404 came back as text/html, documented: application/json
+seen 87 time(s)
+curl -sS -i -X DELETE 'http://127.0.0.1:60306/items/91'</failure>
+    </testcase>
+    <testcase classname="DELETE /items/{itemId}" name="created-not-found" />
+    <testcase classname="DELETE /items/{itemId}" name="get-not-stable" />
+    <testcase classname="DELETE /items/{itemId}" name="invalid-accepted" />
+    <testcase classname="DELETE /items/{itemId}" name="no-response" />
+    <testcase classname="DELETE /items/{itemId}" name="response-schema" />
+    <testcase classname="DELETE /items/{itemId}" name="server-error" />
+    <testcase classname="DELETE /items/{itemId}" name="slow-response" />
+    <testcase classname="DELETE /items/{itemId}" name="undocumented-status">
+      <failure message="status 200 is not documented (documented: 204, 400, 404)" type="undocumented-status">status 200 is not documented (documented: 204, 400, 404)
+seen 5 time(s)
+curl -sS -i -X DELETE 'http://127.0.0.1:60306/items/1'</failure>
+    </testcase>
+    <testcase classname="DELETE /items/{itemId}" name="use-after-delete" />
+    <testcase classname="DELETE /items/{itemId}" name="valid-rejected" />
+    <testcase classname="POST /orders" name="content-type" />
+    <testcase classname="POST /orders" name="created-not-found" />
+    <testcase classname="POST /orders" name="get-not-stable" />
+    <testcase classname="POST /orders" name="invalid-accepted">
+      <failure message="invalid input was accepted with 201 (body: lines: item: quantity: below minimum)" type="invalid-accepted">invalid input was accepted with 201 (body: lines: item: quantity: below minimum)
+seen 1 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:60306/orders' -H 'Content-Type: application/json' --data-raw '{"lines":[{"sku":"EUI-2084","quantity":0,"unitPrice":0}]}'</failure>
+    </testcase>
+    <testcase classname="POST /orders" name="no-response" />
+    <testcase classname="POST /orders" name="response-schema" />
+    <testcase classname="POST /orders" name="server-error" />
+    <testcase classname="POST /orders" name="slow-response" />
+    <testcase classname="POST /orders" name="undocumented-status" />
+    <testcase classname="POST /orders" name="use-after-delete" />
+    <testcase classname="POST /orders" name="valid-rejected" />
+    <testcase classname="GET /search" name="content-type" />
+    <testcase classname="GET /search" name="created-not-found" />
+    <testcase classname="GET /search" name="get-not-stable" />
+    <testcase classname="GET /search" name="invalid-accepted">
+      <failure message="invalid input was accepted with 200 (query parameter sort = value outside enum)" type="invalid-accepted">invalid input was accepted with 200 (query parameter sort = value outside enum)
+seen 1 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:60306/search?q=a&amp;sort='</failure>
+    </testcase>
+    <testcase classname="GET /search" name="no-response" />
+    <testcase classname="GET /search" name="response-schema">
+      <failure message="status 200 body breaks the schema: /results/0: property 'internal_cost' is not allowed; /results/1: property 'internal_cost' is not allowed; /results/2: required property 'price' is missing (+2 more)" type="response-schema">status 200 body breaks the schema: /results/0: property 'internal_cost' is not allowed; /results/1: property 'internal_cost' is not allowed; /results/2: required property 'price' is missing (+2 more)
+seen 7 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:60306/search?q=a'</failure>
+    </testcase>
+    <testcase classname="GET /search" name="server-error" />
+    <testcase classname="GET /search" name="slow-response" />
+    <testcase classname="GET /search" name="undocumented-status" />
+    <testcase classname="GET /search" name="use-after-delete" />
+    <testcase classname="GET /search" name="valid-rejected" />
+    <testcase classname="POST /stats" name="content-type" />
+    <testcase classname="POST /stats" name="created-not-found" />
+    <testcase classname="POST /stats" name="get-not-stable" />
+    <testcase classname="POST /stats" name="invalid-accepted" />
+    <testcase classname="POST /stats" name="no-response" />
+    <testcase classname="POST /stats" name="response-schema" />
+    <testcase classname="POST /stats" name="server-error">
+      <failure message="server answered 500 to a valid request (body: only required properties)" type="server-error">server answered 500 to a valid request (body: only required properties)
+seen 1 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:60306/stats' -H 'Content-Type: application/json' --data-raw '{"values":[]}'</failure>
+    </testcase>
+    <testcase classname="POST /stats" name="slow-response" />
+    <testcase classname="POST /stats" name="undocumented-status" />
+    <testcase classname="POST /stats" name="use-after-delete" />
+    <testcase classname="POST /stats" name="valid-rejected" />
+  </testsuite>
+</testsuites>

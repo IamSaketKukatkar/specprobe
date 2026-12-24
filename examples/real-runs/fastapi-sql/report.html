@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-sC6ePjWNpXesPoNHqp6itNB+2bjDfQnyVmGo+E1z1Ho='; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>specprobe report: FastAPI</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:16px;
+max-width:1100px;margin:auto;color:#1b1f24;background:#fff}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+.sub{color:#57606a;margin:0 0 16px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.card{border:1px solid #d0d7de;border-radius:8px;padding:8px 14px;min-width:110px}
+.card b{display:block;font-size:20px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top;
+overflow-wrap:anywhere}
+th{font-size:13px;color:#57606a}
+.f{border:1px solid #d0d7de;border-radius:8px;padding:10px 14px;margin:10px 0}
+.f h3{font-size:15px;margin:0 0 4px}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:600;
+margin-right:6px}
+.error{background:#ffebe9;color:#a40e26}.warning{background:#fff8c5;color:#7d4e00}
+.ok{color:#1a7f37;font-weight:600}
+pre{background:#f6f8fa;border-radius:6px;padding:8px;overflow-x:auto;white-space:pre-wrap;
+overflow-wrap:anywhere;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+margin:6px 0}
+details{margin:4px 0}summary{cursor:pointer;color:#57606a}
+@media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}
+.card,.f,td,th{border-color:#30363d}pre{background:#161b22}.sub,th,summary{color:#8b949e}
+.error{background:#4c1d24;color:#ffb3b8}.warning{background:#3d2f00;color:#f2cc60}
+.ok{color:#56d364}}
+</style></head><body>
+<h1>specprobe report</h1>
+<p class="sub">FastAPI &middot; target http://127.0.0.1:18002 &middot; seed 1 &middot; 2026-12-24T14:20:11Z &middot; specprobe 0.1.0</p>
+<div class="cards">
+<div class="card"><b>563</b>requests</div>
+<div class="card"><b>470</b>cases generated</div>
+<div class="card"><b>5</b>operations</div>
+<div class="card"><b>10</b>errors</div>
+<div class="card"><b>0</b>warnings</div>
+<div class="card"><b>441</b>requests / s</div>
+</div>
+<h2>Findings</h2>
+<div class="f">
+<h3>1. <span class="tag error">error</span>server-error &middot; DELETE /heroes/{hero_id}</h3>
+<div>server answered 500 to a valid request (path parameter hero_id = 2^63)</div><div class="sub">seen 3 time(s), first at request 294; shrunk using 3 extra request(s)</div>
+<div>Response: 500 text/plain</div><pre>Internal Server Error</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X DELETE &#x27;http://127.0.0.1:18002/heroes/9223372036854775808&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_delete_heroes_hero_id_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (path parameter hero_id = 2^63)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;DELETE&#x27;, &#x27;http://127.0.0.1:18002/heroes/9223372036854775808&#x27;, {})
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>2. <span class="tag error">error</span>undocumented-status &middot; DELETE /heroes/{hero_id}</h3>
+<div>status 404 is not documented (documented: 200, 422)</div><div class="sub">seen 85 time(s), first at request 280; shrunk using 1 extra request(s)</div>
+<div>Response: 404 application/json</div><pre>{&quot;detail&quot;:&quot;Hero not found&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X DELETE &#x27;http://127.0.0.1:18002/heroes/0&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_delete_heroes_hero_id_undocumented_status():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 404 is not documented (documented: 200, 422)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;DELETE&#x27;, &#x27;http://127.0.0.1:18002/heroes/0&#x27;, {})
+    assert status != 404, &quot;status 404 is not documented&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>3. <span class="tag error">error</span>server-error &middot; GET /heroes/</h3>
+<div>server answered 500 to a valid request (query parameter offset = 2^63)</div><div class="sub">seen 3 time(s), first at request 22; shrunk using 4 extra request(s)</div>
+<div>Response: 500 text/plain</div><pre>Internal Server Error</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:18002/heroes/?offset=9223372036854775808&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_heroes_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (query parameter offset = 2^63)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:18002/heroes/?offset=9223372036854775808&#x27;, {})
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>4. <span class="tag error">error</span>server-error &middot; GET /heroes/</h3>
+<div>server answered 500 to a valid request (query parameter limit = -(2^63) - 1)</div><div class="sub">seen 1 time(s), first at request 34; shrunk using 4 extra request(s)</div>
+<div>Response: 500 text/plain</div><pre>Internal Server Error</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:18002/heroes/?limit=-9223372036854775809&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_heroes_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (query parameter limit = -(2^63) - 1)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:18002/heroes/?limit=-9223372036854775809&#x27;, {})
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>5. <span class="tag error">error</span>server-error &middot; GET /heroes/{hero_id}</h3>
+<div>server answered 500 to a valid request (path parameter hero_id = 2^63)</div><div class="sub">seen 3 time(s), first at request 197; shrunk using 3 extra request(s)</div>
+<div>Response: 500 text/plain</div><pre>Internal Server Error</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:18002/heroes/9223372036854775808&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_heroes_hero_id_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (path parameter hero_id = 2^63)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:18002/heroes/9223372036854775808&#x27;, {})
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>6. <span class="tag error">error</span>undocumented-status &middot; GET /heroes/{hero_id}</h3>
+<div>status 404 is not documented (documented: 200, 422)</div><div class="sub">seen 88 time(s), first at request 183; shrunk using 1 extra request(s)</div>
+<div>Response: 404 application/json</div><pre>{&quot;detail&quot;:&quot;Hero not found&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X GET &#x27;http://127.0.0.1:18002/heroes/0&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_get_heroes_hero_id_undocumented_status():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 404 is not documented (documented: 200, 422)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;GET&#x27;, &#x27;http://127.0.0.1:18002/heroes/0&#x27;, {})
+    assert status != 404, &quot;status 404 is not documented&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>7. <span class="tag error">error</span>server-error &middot; PATCH /heroes/{hero_id}</h3>
+<div>server answered 500 to a valid request (path parameter hero_id = 2^63)</div><div class="sub">seen 8 time(s), first at request 399; shrunk using 7 extra request(s)</div>
+<div>Response: 500 text/plain</div><pre>Internal Server Error</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PATCH &#x27;http://127.0.0.1:18002/heroes/9223372036854775808&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_patch_heroes_hero_id_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (path parameter hero_id = 2^63)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PATCH&#x27;, &#x27;http://127.0.0.1:18002/heroes/9223372036854775808&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>8. <span class="tag error">error</span>server-error &middot; PATCH /heroes/{hero_id}</h3>
+<div>server answered 500 to a valid request (random valid input)</div><div class="sub">seen 3 time(s), first at request 412; shrunk using 8 extra request(s)</div>
+<div>Response: 500 text/plain</div><pre>Internal Server Error</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PATCH &#x27;http://127.0.0.1:18002/heroes/1&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:null}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_patch_heroes_hero_id_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (random valid input)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PATCH&#x27;, &#x27;http://127.0.0.1:18002/heroes/1&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:null}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>9. <span class="tag error">error</span>server-error &middot; PATCH /heroes/{hero_id}</h3>
+<div>server answered 500 to a valid request (stateful: body: every property)</div><div class="sub">seen 1 time(s), first at request 493; shrunk using 12 extra request(s)</div>
+<div>Response: 500 text/plain</div><pre>Internal Server Error</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X POST &#x27;http://127.0.0.1:18002/heroes/&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;name&quot;:&quot;M9DU&quot;,&quot;age&quot;:813,&quot;secret_name&quot;:&quot;PCChU2o&quot;}&#x27;
+curl -sS -i -X PATCH &#x27;http://127.0.0.1:18002/heroes/1&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{&quot;secret_name&quot;:null}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_patch_heroes_hero_id_server_error():
+    &quot;&quot;&quot;Found by specprobe (seed 1): server answered 500 to a valid request (stateful: body: every property)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    # setup step; ids in the next URL come from this response
+    send(&#x27;POST&#x27;, &#x27;http://127.0.0.1:18002/heroes/&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;name&quot;:&quot;M9DU&quot;,&quot;age&quot;:813,&quot;secret_name&quot;:&quot;PCChU2o&quot;}&#x27;.encode(&#x27;utf-8&#x27;))
+    status, content_type, body = send(&#x27;PATCH&#x27;, &#x27;http://127.0.0.1:18002/heroes/1&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{&quot;secret_name&quot;:null}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status &lt; 500, f&quot;server error {status}: {body[:200]!r}&quot;
+</pre></details>
+</div>
+<div class="f">
+<h3>10. <span class="tag error">error</span>undocumented-status &middot; PATCH /heroes/{hero_id}</h3>
+<div>status 404 is not documented (documented: 200, 422)</div><div class="sub">seen 82 time(s), first at request 377; shrunk using 2 extra request(s)</div>
+<div>Response: 404 application/json</div><pre>{&quot;detail&quot;:&quot;Hero not found&quot;}</pre>
+<div>Smallest failing request</div><pre>curl -sS -i -X PATCH &#x27;http://127.0.0.1:18002/heroes/0&#x27; -H &#x27;Content-Type: application/json&#x27; --data-raw &#x27;{}&#x27;</pre>
+<details><summary>pytest test</summary><pre>def test_patch_heroes_hero_id_undocumented_status():
+    &quot;&quot;&quot;Found by specprobe (seed 1): status 404 is not documented (documented: 200, 422)&quot;&quot;&quot;
+    import urllib.error
+    import urllib.request
+
+    def send(method, url, headers, data=None):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, resp.headers.get(&quot;Content-Type&quot;, &quot;&quot;), resp.read()
+        except urllib.error.HTTPError as err:
+            return err.code, err.headers.get(&quot;Content-Type&quot;, &quot;&quot;), err.read()
+
+    status, content_type, body = send(&#x27;PATCH&#x27;, &#x27;http://127.0.0.1:18002/heroes/0&#x27;, {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}, &#x27;{}&#x27;.encode(&#x27;utf-8&#x27;))
+    assert status != 404, &quot;status 404 is not documented&quot;
+</pre></details>
+</div>
+<h2>Operations</h2><div class="tw"><table>
+<tr><th>Operation</th><th>Cases</th><th>Valid</th><th>Invalid</th><th>Status codes</th><th>Findings</th></tr>
+<tr><td>GET /heroes/</td><td>79</td><td>70</td><td>9</td><td>200x66 422x9 500x4</td><td>2</td></tr>
+<tr><td>POST /heroes/</td><td>100</td><td>79</td><td>21</td><td>200x81 422x21</td><td>0</td></tr>
+<tr><td>GET /heroes/{hero_id}</td><td>111</td><td>91</td><td>4</td><td>200x20 404x88 422x4 500x3</td><td>2</td></tr>
+<tr><td>DELETE /heroes/{hero_id}</td><td>97</td><td>93</td><td>4</td><td>200x7 404x85 422x4 500x3</td><td>2</td></tr>
+<tr><td>PATCH /heroes/{hero_id}</td><td>117</td><td>88</td><td>11</td><td>200x12 404x82 422x11 500x12</td><td>4</td></tr>
+</table></div>
+<p class="sub">Checks run: content-type, created-not-found, get-not-stable, invalid-accepted, no-response, response-schema, server-error, slow-response, undocumented-status, use-after-delete, valid-rejected</p>
+</body></html>

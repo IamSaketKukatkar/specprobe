@@ -1,0 +1,37 @@
+specprobe 0.1.0  seed 1  target http://127.0.0.1:18003 (APIFlask)
+Sent 380 requests in 0.51 s (743 requests/s), 9 of them while shrinking. Generated 366 cases for 6 operations.
+
+Operation              Cases  Valid  Invalid  Statuses                   Findings
+---------------------  -----  -----  -------  -------------------------  --------
+GET /                  1      1      0        200x1                      0
+GET /pets              1      1      0        200x1                      0
+POST /pets             72     49     23       201x48 422x26              1
+GET /pets/{pet_id}     98     94     4        200x1 404x95 500x2         1
+DELETE /pets/{pet_id}  96     92     4        204x1 404x93 500x2         1
+PATCH /pets/{pet_id}   98     73     25       200x2 404x73 422x21 500x2  1
+
+FINDINGS: 3 errors, 1 warning
+
+1. [error] server-error  DELETE /pets/{pet_id}  (seen 2 times, first at request 190)
+   server answered 500 to a valid request (path parameter pet_id = 2^63)
+   response: 500 application/json {"detail":{},"message":"Internal Server Error"}
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X DELETE 'http://127.0.0.1:18003/pets/9223372036854775808'
+
+2. [error] server-error  GET /pets/{pet_id}  (seen 2 times, first at request 91)
+   server answered 500 to a valid request (path parameter pet_id = 2^63)
+   response: 500 application/json {"detail":{},"message":"Internal Server Error"}
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18003/pets/9223372036854775808'
+
+3. [error] server-error  PATCH /pets/{pet_id}  (seen 2 times, first at request 293)
+   server answered 500 to a valid request (path parameter pet_id = 2^63)
+   response: 500 application/json {"detail":{},"message":"Internal Server Error"}
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X PATCH 'http://127.0.0.1:18003/pets/9223372036854775808'
+
+4. [warning] valid-rejected  POST /pets  (seen 3 times, first at request 5)
+   valid input was refused with 422 (random valid input (required parts only))
+   response: 422 application/json {"detail":{"json":{"category":["Missing data for required field."],"name":["Missing data for required field."]}},"message":"Validation error"}
+   failing request:
+     curl -sS -i -X POST 'http://127.0.0.1:18003/pets'

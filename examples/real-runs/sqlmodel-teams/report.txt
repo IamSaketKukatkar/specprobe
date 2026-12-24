@@ -1,0 +1,137 @@
+specprobe 0.1.0  seed 1  target http://127.0.0.1:18001 (FastAPI)
+Sent 1161 requests in 2.81 s (414 requests/s), 129 of them while shrinking. Generated 937 cases for 10 operations.
+
+Operation                 Cases  Valid  Invalid  Statuses                     Findings
+------------------------  -----  -----  -------  ---------------------------  --------
+GET /heroes/              79     70     9        200x66 422x9 500x4           2
+POST /heroes/             100    69     31       200x73 422x29                2
+GET /heroes/{hero_id}     111    91     4        200x19 404x89 422x4 500x3    2
+DELETE /heroes/{hero_id}  97     93     4        200x7 404x85 422x4 500x3     2
+PATCH /heroes/{hero_id}   118    79     21       200x10 404x75 422x20 500x13  3
+GET /teams/               75     66     9        200x62 422x9 500x4           2
+POST /teams/              100    79     21       200x81 422x21                0
+GET /teams/{team_id}      110    90     4        200x25 404x82 422x4 500x3    2
+DELETE /teams/{team_id}   97     93     4        200x7 404x85 422x4 500x3     2
+PATCH /teams/{team_id}    117    79     21       200x15 404x73 422x21 500x8   3
+
+FINDINGS: 20 errors, 0 warnings
+
+1. [error] server-error  DELETE /heroes/{hero_id}  (seen 3 times, first at request 293)
+   server answered 500 to a valid request (path parameter hero_id = 2^63)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X DELETE 'http://127.0.0.1:18001/heroes/9223372036854775808'
+
+2. [error] undocumented-status  DELETE /heroes/{hero_id}  (seen 85 times, first at request 279)
+   status 404 is not documented (documented: 200, 422)
+   response: 404 application/json {"detail":"Hero not found"}
+   smallest failing request (shrunk using 1 extra request(s)):
+     curl -sS -i -X DELETE 'http://127.0.0.1:18001/heroes/0'
+
+3. [error] server-error  DELETE /teams/{team_id}  (seen 3 times, first at request 765)
+   server answered 500 to a valid request (path parameter team_id = 2^63)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X DELETE 'http://127.0.0.1:18001/teams/9223372036854775808'
+
+4. [error] undocumented-status  DELETE /teams/{team_id}  (seen 85 times, first at request 751)
+   status 404 is not documented (documented: 200, 422)
+   response: 404 application/json {"detail":"Team not found"}
+   smallest failing request (shrunk using 1 extra request(s)):
+     curl -sS -i -X DELETE 'http://127.0.0.1:18001/teams/0'
+
+5. [error] server-error  GET /heroes/  (seen 3 times, first at request 22)
+   server answered 500 to a valid request (query parameter offset = 2^63)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 4 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18001/heroes/?offset=9223372036854775808'
+
+6. [error] server-error  GET /heroes/  (seen 1 time, first at request 34)
+   server answered 500 to a valid request (query parameter limit = -(2^63) - 1)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 4 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18001/heroes/?limit=-9223372036854775809'
+
+7. [error] server-error  GET /heroes/{hero_id}  (seen 3 times, first at request 197)
+   server answered 500 to a valid request (path parameter hero_id = 2^63)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18001/heroes/9223372036854775808'
+
+8. [error] undocumented-status  GET /heroes/{hero_id}  (seen 89 times, first at request 183)
+   status 404 is not documented (documented: 200, 422)
+   response: 404 application/json {"detail":"Hero not found"}
+   smallest failing request (shrunk using 1 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18001/heroes/0'
+
+9. [error] server-error  GET /teams/  (seen 3 times, first at request 497)
+   server answered 500 to a valid request (query parameter offset = 2^63)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 4 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18001/teams/?offset=9223372036854775808'
+
+10. [error] server-error  GET /teams/  (seen 1 time, first at request 509)
+   server answered 500 to a valid request (query parameter limit = -(2^63) - 1)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 4 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18001/teams/?limit=-9223372036854775809'
+
+11. [error] server-error  GET /teams/{team_id}  (seen 3 times, first at request 668)
+   server answered 500 to a valid request (path parameter team_id = 2^63)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18001/teams/9223372036854775808'
+
+12. [error] undocumented-status  GET /teams/{team_id}  (seen 82 times, first at request 654)
+   status 404 is not documented (documented: 200, 422)
+   response: 404 application/json {"detail":"Team not found"}
+   smallest failing request (shrunk using 1 extra request(s)):
+     curl -sS -i -X GET 'http://127.0.0.1:18001/teams/0'
+
+13. [error] server-error  PATCH /heroes/{hero_id}  (seen 7 times, first at request 398)
+   server answered 500 to a valid request (path parameter hero_id = 2^63)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 15 extra request(s)):
+     curl -sS -i -X PATCH 'http://127.0.0.1:18001/heroes/9223372036854775808' -H 'Content-Type: application/json' --data-raw '{}'
+
+14. [error] server-error  PATCH /heroes/{hero_id}  (seen 6 times, first at request 403)
+   server answered 500 to a valid request (random valid input)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 28 extra request(s)):
+     curl -sS -i -X PATCH 'http://127.0.0.1:18001/heroes/1' -H 'Content-Type: application/json' --data-raw '{"secret_name":null}'
+
+15. [error] undocumented-status  PATCH /heroes/{hero_id}  (seen 75 times, first at request 376)
+   status 404 is not documented (documented: 200, 422)
+   response: 404 application/json {"detail":"Hero not found"}
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X PATCH 'http://127.0.0.1:18001/heroes/0' -H 'Content-Type: application/json' --data-raw '{}'
+
+16. [error] server-error  PATCH /teams/{team_id}  (seen 5 times, first at request 870)
+   server answered 500 to a valid request (path parameter team_id = 2^63)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 11 extra request(s)):
+     curl -sS -i -X PATCH 'http://127.0.0.1:18001/teams/9223372036854775808' -H 'Content-Type: application/json' --data-raw '{}'
+
+17. [error] server-error  PATCH /teams/{team_id}  (seen 3 times, first at request 908)
+   server answered 500 to a valid request (random valid input)
+   response: 500 text/plain Internal Server Error
+   smallest failing request (shrunk using 19 extra request(s)):
+     curl -sS -i -X PATCH 'http://127.0.0.1:18001/teams/1' -H 'Content-Type: application/json' --data-raw '{"headquarters":null}'
+
+18. [error] undocumented-status  PATCH /teams/{team_id}  (seen 73 times, first at request 848)
+   status 404 is not documented (documented: 200, 422)
+   response: 404 application/json {"detail":"Team not found"}
+   smallest failing request (shrunk using 3 extra request(s)):
+     curl -sS -i -X PATCH 'http://127.0.0.1:18001/teams/0' -H 'Content-Type: application/json' --data-raw '{}'
+
+19. [error] invalid-accepted  POST /heroes/  (seen 1 time, first at request 160)
+   invalid input was accepted with 200 (body: age: wrong type (boolean))
+   response: 200 application/json {"name":"","secret_name":"","age":1,"team_id":null,"id":59}
+   smallest failing request (shrunk using 9 extra request(s)):
+     curl -sS -i -X POST 'http://127.0.0.1:18001/heroes/' -H 'Content-Type: application/json' --data-raw '{"name":"","secret_name":"","age":true}'
+
+20. [error] invalid-accepted  POST /heroes/  (seen 1 time, first at request 172)
+   invalid input was accepted with 200 (body: team_id: wrong type (boolean))
+   response: 200 application/json {"name":"","secret_name":"","age":null,"team_id":1,"id":70}
+   smallest failing request (shrunk using 9 extra request(s)):
+     curl -sS -i -X POST 'http://127.0.0.1:18001/heroes/' -H 'Content-Type: application/json' --data-raw '{"name":"","secret_name":"","team_id":true}'

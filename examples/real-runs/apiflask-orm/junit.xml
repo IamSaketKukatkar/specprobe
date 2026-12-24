@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+  <testsuite name="specprobe" hostname="localhost" tests="66" failures="3" errors="0" skipped="0" time="0.511" timestamp="2026-12-24T14:20:13">
+    <testcase classname="GET /" name="content-type" />
+    <testcase classname="GET /" name="created-not-found" />
+    <testcase classname="GET /" name="get-not-stable" />
+    <testcase classname="GET /" name="invalid-accepted" />
+    <testcase classname="GET /" name="no-response" />
+    <testcase classname="GET /" name="response-schema" />
+    <testcase classname="GET /" name="server-error" />
+    <testcase classname="GET /" name="slow-response" />
+    <testcase classname="GET /" name="undocumented-status" />
+    <testcase classname="GET /" name="use-after-delete" />
+    <testcase classname="GET /" name="valid-rejected" />
+    <testcase classname="GET /pets" name="content-type" />
+    <testcase classname="GET /pets" name="created-not-found" />
+    <testcase classname="GET /pets" name="get-not-stable" />
+    <testcase classname="GET /pets" name="invalid-accepted" />
+    <testcase classname="GET /pets" name="no-response" />
+    <testcase classname="GET /pets" name="response-schema" />
+    <testcase classname="GET /pets" name="server-error" />
+    <testcase classname="GET /pets" name="slow-response" />
+    <testcase classname="GET /pets" name="undocumented-status" />
+    <testcase classname="GET /pets" name="use-after-delete" />
+    <testcase classname="GET /pets" name="valid-rejected" />
+    <testcase classname="POST /pets" name="content-type" />
+    <testcase classname="POST /pets" name="created-not-found" />
+    <testcase classname="POST /pets" name="get-not-stable" />
+    <testcase classname="POST /pets" name="invalid-accepted" />
+    <testcase classname="POST /pets" name="no-response" />
+    <testcase classname="POST /pets" name="response-schema" />
+    <testcase classname="POST /pets" name="server-error" />
+    <testcase classname="POST /pets" name="slow-response" />
+    <testcase classname="POST /pets" name="undocumented-status" />
+    <testcase classname="POST /pets" name="use-after-delete" />
+    <testcase classname="POST /pets" name="valid-rejected">
+      <system-out>valid input was refused with 422 (random valid input (required parts only))
+seen 3 time(s)
+curl -sS -i -X POST 'http://127.0.0.1:18003/pets'</system-out>
+    </testcase>
+    <testcase classname="GET /pets/{pet_id}" name="content-type" />
+    <testcase classname="GET /pets/{pet_id}" name="created-not-found" />
+    <testcase classname="GET /pets/{pet_id}" name="get-not-stable" />
+    <testcase classname="GET /pets/{pet_id}" name="invalid-accepted" />
+    <testcase classname="GET /pets/{pet_id}" name="no-response" />
+    <testcase classname="GET /pets/{pet_id}" name="response-schema" />
+    <testcase classname="GET /pets/{pet_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter pet_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter pet_id = 2^63)
+seen 2 time(s)
+curl -sS -i -X GET 'http://127.0.0.1:18003/pets/9223372036854775808'</failure>
+    </testcase>
+    <testcase classname="GET /pets/{pet_id}" name="slow-response" />
+    <testcase classname="GET /pets/{pet_id}" name="undocumented-status" />
+    <testcase classname="GET /pets/{pet_id}" name="use-after-delete" />
+    <testcase classname="GET /pets/{pet_id}" name="valid-rejected" />
+    <testcase classname="DELETE /pets/{pet_id}" name="content-type" />
+    <testcase classname="DELETE /pets/{pet_id}" name="created-not-found" />
+    <testcase classname="DELETE /pets/{pet_id}" name="get-not-stable" />
+    <testcase classname="DELETE /pets/{pet_id}" name="invalid-accepted" />
+    <testcase classname="DELETE /pets/{pet_id}" name="no-response" />
+    <testcase classname="DELETE /pets/{pet_id}" name="response-schema" />
+    <testcase classname="DELETE /pets/{pet_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter pet_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter pet_id = 2^63)
+seen 2 time(s)
+curl -sS -i -X DELETE 'http://127.0.0.1:18003/pets/9223372036854775808'</failure>
+    </testcase>
+    <testcase classname="DELETE /pets/{pet_id}" name="slow-response" />
+    <testcase classname="DELETE /pets/{pet_id}" name="undocumented-status" />
+    <testcase classname="DELETE /pets/{pet_id}" name="use-after-delete" />
+    <testcase classname="DELETE /pets/{pet_id}" name="valid-rejected" />
+    <testcase classname="PATCH /pets/{pet_id}" name="content-type" />
+    <testcase classname="PATCH /pets/{pet_id}" name="created-not-found" />
+    <testcase classname="PATCH /pets/{pet_id}" name="get-not-stable" />
+    <testcase classname="PATCH /pets/{pet_id}" name="invalid-accepted" />
+    <testcase classname="PATCH /pets/{pet_id}" name="no-response" />
+    <testcase classname="PATCH /pets/{pet_id}" name="response-schema" />
+    <testcase classname="PATCH /pets/{pet_id}" name="server-error">
+      <failure message="server answered 500 to a valid request (path parameter pet_id = 2^63)" type="server-error">server answered 500 to a valid request (path parameter pet_id = 2^63)
+seen 2 time(s)
+curl -sS -i -X PATCH 'http://127.0.0.1:18003/pets/9223372036854775808'</failure>
+    </testcase>
+    <testcase classname="PATCH /pets/{pet_id}" name="slow-response" />
+    <testcase classname="PATCH /pets/{pet_id}" name="undocumented-status" />
+    <testcase classname="PATCH /pets/{pet_id}" name="use-after-delete" />
+    <testcase classname="PATCH /pets/{pet_id}" name="valid-rejected" />
+  </testsuite>
+</testsuites>
